@@ -494,4 +494,72 @@ public class PublicUxTests : IDisposable
         Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
         Assert.Equal("/plannit/privacy", response.Headers.Location!.OriginalString);
     }
+
+    // ---------------------------------------------------------------------------------------
+    // Public landing page on / for anonymous visitors; dashboard preserved for signed-in users
+    // ---------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("/plannit/")]
+    [InlineData("/plannit")]
+    public async Task Root_ForAnonymousVisitor_ReturnsLandingPage_WithInteractiveDemoAndCspSafeScript(string path)
+    {
+        var factory = NewFactory();
+        using var client = factory.CreateClientNoRedirect();
+
+        var response = await client.GetAsync(path);
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Your net worth, clearly projected.", html);
+        Assert.Contains("id=\"demoProjectionSvg\"", html);
+        Assert.Contains("id=\"demoMonthlySavings\"", html);
+        Assert.Contains("id=\"demoReturnRate\"", html);
+        Assert.Matches(@"/plannit/js/landing(\.\w+)?\.js", html);
+        Assert.Contains("/plannit/Identity/Account/Login", html);
+        Assert.Contains("/plannit/Identity/Account/Register", html);
+        Assert.Contains("/plannit/privacy", html);
+        Assert.Contains("/plannit/terms", html);
+        Assert.DoesNotContain("onclick=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Root_HidesRegisterCta_WhenRegistrationIsClosed()
+    {
+        var factory = NewFactory(("AllowRegistration", "false"));
+        using var client = factory.CreateClientNoRedirect();
+
+        var html = await client.GetStringAsync("/plannit/");
+
+        Assert.DoesNotContain("Create an account", html);
+        Assert.DoesNotContain("/Identity/Account/Register", html);
+        Assert.Contains("/plannit/Identity/Account/Login", html);
+    }
+
+    [Fact]
+    public async Task Root_ForSignedInUser_StillReturnsDashboard()
+    {
+        var factory = NewFactory();
+        using var client = factory.CreateClientNoRedirect();
+        await HttpTestHelpers.RegisterAsync(client, "dashboard-user@example.invalid", pathBase: PathBase);
+
+        var response = await client.GetAsync("/plannit/");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Dashboard - Plannit", html);
+        Assert.DoesNotContain("id=\"demoProjectionSvg\"", html);
+    }
+
+    [Fact]
+    public async Task ProtectedPages_StillRedirectAnonymousVisitorsToLogin()
+    {
+        var factory = NewFactory();
+        using var client = factory.CreateClientNoRedirect();
+
+        var response = await client.GetAsync("/plannit/Accounts");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("/plannit/Identity/Account/Login", response.Headers.Location!.OriginalString);
+    }
 }
