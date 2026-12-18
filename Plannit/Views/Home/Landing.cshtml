@@ -1,0 +1,282 @@
+@using Plannit.Services
+@inject IConfiguration Configuration
+@inject IEmailSender EmailSender
+@{
+    ViewData["Title"] = "Personal Financial Planning";
+    ViewData["PublicShell"] = true;
+    var canRegister = RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender);
+}
+
+<div class="pl-landing">
+    <section class="pl-landing-hero" aria-labelledby="hero-heading">
+        <div class="pl-landing-badge">
+            <span class="pl-landing-badge-dot" aria-hidden="true"></span>
+            Personal finance · Private ledger
+        </div>
+        <h1 id="hero-heading" class="pl-landing-title">Your net worth, clearly projected.</h1>
+        <p class="pl-landing-pitch">Track net worth, import accounts, and project your future — in one calm, self-hosted ledger.</p>
+        <div class="pl-landing-actions">
+            @if (canRegister)
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-lg btn-primary">
+                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i> Create an account
+                </a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-lg btn-outline-secondary">
+                    <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Sign in
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-lg btn-primary">
+                    <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Sign in
+                </a>
+                <a asp-area="" asp-controller="Home" asp-action="About" class="btn btn-lg btn-outline-secondary">
+                    Learn more
+                </a>
+            }
+            <a href="#demo" class="pl-landing-jump">
+                Try interactive demo <i class="bi bi-arrow-down-short" aria-hidden="true"></i>
+            </a>
+        </div>
+        <p class="pl-landing-trust">No bank passwords required · CSV, OFX/QFX &amp; PDF imports · No ads or tracking</p>
+    </section>
+
+    <section id="demo" class="pl-landing-section" aria-labelledby="demo-heading">
+        <div class="pl-demo-shell">
+            <div class="pl-demo-topbar">
+                <div class="pl-demo-topbar-left">
+                    <span class="pl-demo-pill">Interactive preview</span>
+                    <h2 id="demo-heading" class="pl-demo-title">Net worth &amp; compounding projection</h2>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="demoResetBtn">
+                    <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i> Reset
+                </button>
+            </div>
+
+            <div class="pl-demo-grid">
+                <div class="pl-demo-panel pl-demo-accounts">
+                    <div class="pl-demo-summary">
+                        <div class="pl-eyebrow">Sample Net Worth</div>
+                        <div class="pl-demo-figure positive" id="demoNetWorth" aria-live="polite">$175,200</div>
+                        <div class="pl-demo-substats">
+                            <span>Assets <strong class="pl-num text-positive" id="demoAssetsTotal">$189,400</strong></span>
+                            <span>Debt <strong class="pl-num text-negative" id="demoDebtTotal">$14,200</strong></span>
+                        </div>
+                        <svg class="pl-demo-mix-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                            <rect class="mix-track" x="0" y="0" width="100" height="6" rx="3"></rect>
+                            <rect class="mix-assets" id="demoAssetsBar" x="0" y="0" width="93" height="6" rx="3"></rect>
+                            <rect class="mix-debt" id="demoDebtBar" x="93" y="0" width="7" height="6" rx="3"></rect>
+                        </svg>
+                    </div>
+
+                    <fieldset class="pl-demo-account-fieldset">
+                        <legend class="pl-eyebrow mb-2">Toggle sample accounts</legend>
+                        <ul class="pl-demo-account-list">
+                            <li>
+                                <label class="pl-demo-account-row" for="demo-acct-checking">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-checking" data-balance="6900" data-liability="false" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Main Checking</span>
+                                            <span class="pl-demo-account-type">Checking</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium">$6,900</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row" for="demo-acct-savings">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-savings" data-balance="24500" data-liability="false" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Emergency Fund</span>
+                                            <span class="pl-demo-account-type">Savings</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium">$24,500</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row" for="demo-acct-401k">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-401k" data-balance="92000" data-liability="false" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Company 401(k)</span>
+                                            <span class="pl-demo-account-type">Retirement</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium">$92,000</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row" for="demo-acct-roth">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-roth" data-balance="46000" data-liability="false" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Roth IRA</span>
+                                            <span class="pl-demo-account-type">Retirement</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium">$46,000</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row" for="demo-acct-brokerage">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-brokerage" data-balance="20000" data-liability="false" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Brokerage</span>
+                                            <span class="pl-demo-account-type">Investment</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium">$20,000</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row is-liability" for="demo-acct-auto">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-auto" data-balance="12400" data-liability="true" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Auto Loan</span>
+                                            <span class="pl-demo-account-type">Liability</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium text-negative">&minus;$12,400</span>
+                                </label>
+                            </li>
+                            <li>
+                                <label class="pl-demo-account-row is-liability" for="demo-acct-visa">
+                                    <span class="pl-demo-account-left">
+                                        <input type="checkbox" class="form-check-input demo-account-toggle" id="demo-acct-visa" data-balance="1800" data-liability="true" checked />
+                                        <span>
+                                            <span class="pl-demo-account-name">Visa Rewards</span>
+                                            <span class="pl-demo-account-type">Credit card</span>
+                                        </span>
+                                    </span>
+                                    <span class="pl-num fw-medium text-negative">&minus;$1,800</span>
+                                </label>
+                            </li>
+                        </ul>
+                    </fieldset>
+                </div>
+
+                <div class="pl-demo-panel pl-demo-projection">
+                    <div class="pl-demo-proj-head">
+                        <div>
+                            <div class="pl-eyebrow">Projected in <span id="demoHorizonLabel">20</span> years</div>
+                            <div class="pl-demo-figure accent" id="demoProjectedValue" aria-live="polite">$1,332,699</div>
+                        </div>
+                        <div class="pl-demo-breakdown">
+                            <div class="pl-demo-breakdown-item">
+                                <span class="pl-demo-legend-dot baseline" aria-hidden="true"></span>
+                                <span>Contributed <strong class="pl-num" id="demoContributedTotal">$463,200</strong></span>
+                            </div>
+                            <div class="pl-demo-breakdown-item">
+                                <span class="pl-demo-legend-dot growth" aria-hidden="true"></span>
+                                <span>Growth <strong class="pl-num text-positive" id="demoGrowthTotal">$869,499</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pl-demo-chart-wrap">
+                        <svg id="demoProjectionSvg" class="pl-demo-svg" viewBox="0 0 600 230" role="img" aria-labelledby="demoChartTitle demoChartDesc">
+                            <title id="demoChartTitle">Projected portfolio value chart</title>
+                            <desc id="demoChartDesc">Compares projected balance with monthly compounding against total contributions over the selected time horizon.</desc>
+                        </svg>
+                    </div>
+
+                    <div class="pl-demo-controls">
+                        <div class="pl-demo-control">
+                            <div class="pl-demo-control-label">
+                                <label for="demoMonthlySavings">Monthly savings</label>
+                                <output for="demoMonthlySavings" id="demoMonthlySavingsVal" class="pl-num">$1,200/mo</output>
+                            </div>
+                            <input type="range" class="pl-demo-slider" id="demoMonthlySavings" min="0" max="5000" step="50" value="1200" />
+                        </div>
+
+                        <div class="pl-demo-control">
+                            <div class="pl-demo-control-label">
+                                <label for="demoReturnRate">Annual return</label>
+                                <output for="demoReturnRate" id="demoReturnRateVal" class="pl-num">7.0%</output>
+                            </div>
+                            <input type="range" class="pl-demo-slider" id="demoReturnRate" min="0" max="12" step="0.5" value="7" />
+                        </div>
+
+                        <div class="pl-demo-control">
+                            <div class="pl-demo-control-label">
+                                <label for="demoYears">Time horizon</label>
+                                <output for="demoYears" id="demoYearsVal" class="pl-num">20 yrs</output>
+                            </div>
+                            <input type="range" class="pl-demo-slider" id="demoYears" min="5" max="40" step="1" value="20" />
+                        </div>
+                    </div>
+
+                    <p class="pl-demo-disclaimer">Sample figures calculated locally in your browser with monthly compounding. No API calls, not financial advice.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="pl-landing-section" aria-labelledby="features-heading">
+        <div class="pl-section-head">
+            <div class="pl-eyebrow">Built for clarity</div>
+            <h2 id="features-heading">Everything in one private ledger</h2>
+        </div>
+
+        <div class="pl-feature-grid">
+            <article class="pl-feature-card">
+                <div class="pl-feature-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></div>
+                <h3>Net worth tracking</h3>
+                <p>Track checking, savings, credit cards, loans, and retirement accounts with dated balance snapshots and liability-aware math.</p>
+            </article>
+            <article class="pl-feature-card">
+                <div class="pl-feature-icon" aria-hidden="true"><i class="bi bi-upload"></i></div>
+                <h3>Statement imports</h3>
+                <p>Import CSV, OFX/QFX, brokerage positions, and PDF statements with per-row hashing to skip duplicates and one-click undo.</p>
+            </article>
+            <article class="pl-feature-card">
+                <div class="pl-feature-icon" aria-hidden="true"><i class="bi bi-piggy-bank"></i></div>
+                <h3>Spending &amp; budgets</h3>
+                <p>Auto-categorize with rules, match transfers between accounts, track monthly budgets, upcoming bills, and recurring charges.</p>
+            </article>
+            <article class="pl-feature-card">
+                <div class="pl-feature-icon" aria-hidden="true"><i class="bi bi-compass"></i></div>
+                <h3>Retirement projections</h3>
+                <p>Model deterministic and 1,000-run Monte Carlo scenarios with tax-ordered withdrawals, life events, and FIRE estimates.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="pl-landing-cta" aria-labelledby="cta-heading">
+        <div>
+            <h2 id="cta-heading">Ready to see your own numbers?</h2>
+            <p class="mb-0">Your data stays isolated to your account and can be exported or deleted at any time.</p>
+        </div>
+        <div class="pl-landing-cta-actions">
+            @if (canRegister)
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Create an account</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary">Sign in</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Sign in</a>
+            }
+        </div>
+    </section>
+
+    <footer class="pl-public-footer">
+        <div class="pl-public-footer-brand">
+            <span class="pl-serif fw-semibold">Plannit</span>
+            <span class="text-muted">Private personal finance planning</span>
+        </div>
+        <div class="pl-public-footer-nav">
+            <a asp-area="" asp-controller="Home" asp-action="About" class="pl-footer-link">About</a>
+            <partial name="_LoginPartial" />
+        </div>
+    </footer>
+</div>
+
+@section Scripts {
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+}

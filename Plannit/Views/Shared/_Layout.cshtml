@@ -1,6 +1,10 @@
+@using Plannit.Services
 @inject Plannit.Services.AnalyticsSettings Analytics
+@inject IConfiguration Configuration
+@inject IEmailSender EmailSender
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isPublicShell = ViewData["PublicShell"] is true;
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -21,6 +25,35 @@
     <link rel="stylesheet" href="~/Plannit.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @if (isPublicShell)
+    {
+        <header class="pl-public-header">
+            <div class="pl-public-header-inner">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="pl-public-brand">
+                    <span class="brand-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                    <span>Plannit</span>
+                </a>
+                <nav class="pl-public-nav" aria-label="Primary">
+                    <a href="#demo" class="pl-public-nav-link d-none d-sm-inline-flex">Demo</a>
+                    <a href="#features" class="pl-public-nav-link d-none d-sm-inline-flex">Features</a>
+                    <a asp-area="" asp-controller="Home" asp-action="About" class="pl-public-nav-link d-none d-md-inline-flex">About</a>
+                    <button type="button" class="pl-public-theme-btn" id="plPublicThemeBtn" aria-label="Toggle color theme" title="Toggle color theme">
+                        <i id="themeIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
+                    </button>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-outline-secondary">Sign in</a>
+                    @if (RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender))
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-primary">Register</a>
+                    }
+                </nav>
+            </div>
+        </header>
+        <main role="main" class="pl-public-main">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
     <!-- Mobile top bar -->
     <div class="pl-mobile-topbar">
         <button class="hamburger-btn" id="plHamburger" aria-label="Toggle navigation">
@@ -129,6 +162,7 @@
             </main>
         </div>
     </div>
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

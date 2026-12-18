@@ -36,8 +36,14 @@ public class HomeController : Controller
         _savingsGoalService = savingsGoalService;
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
+        if (User.Identity?.IsAuthenticated != true)
+        {
+            return View("Landing");
+        }
+
         var netWorth = await _netWorthService.GetCurrentNetWorthAsync();
         var typeTotals = await _netWorthService.GetTotalsByTypeAsync();
         var history = await _netWorthService.GetNetWorthHistoryAsync();
