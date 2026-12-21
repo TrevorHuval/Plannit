@@ -511,10 +511,10 @@ public class PublicUxTests : IDisposable
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Your net worth, clearly projected.", html);
-        Assert.Contains("id=\"demoProjectionSvg\"", html);
-        Assert.Contains("id=\"demoMonthlySavings\"", html);
-        Assert.Contains("id=\"demoReturnRate\"", html);
+        Assert.Contains("Know what you have.", html);
+        Assert.Contains("id=\"demoChart\"", html);
+        Assert.Contains("id=\"demoMonthly\"", html);
+        Assert.Contains("id=\"demoReturn\"", html);
         Assert.Matches(@"/plannit/js/landing(\.\w+)?\.js", html);
         Assert.Contains("/plannit/Identity/Account/Login", html);
         Assert.Contains("/plannit/Identity/Account/Register", html);
@@ -531,7 +531,7 @@ public class PublicUxTests : IDisposable
 
         var html = await client.GetStringAsync("/plannit/");
 
-        Assert.DoesNotContain("Create an account", html);
+        Assert.DoesNotContain("Create account", html);
         Assert.DoesNotContain("/Identity/Account/Register", html);
         Assert.Contains("/plannit/Identity/Account/Login", html);
     }
@@ -548,7 +548,7 @@ public class PublicUxTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Dashboard - Plannit", html);
-        Assert.DoesNotContain("id=\"demoProjectionSvg\"", html);
+        Assert.DoesNotContain("id=\"demoChart\"", html);
     }
 
     [Fact]

@@ -12,6 +12,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Plannit</title>
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description" />
+    }
     <script>
         (function(){var t=localStorage.getItem('pl-theme');if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -27,30 +31,37 @@
 <body>
     @if (isPublicShell)
     {
+        <a class="pl-skip-link" href="#main">Skip to content</a>
         <header class="pl-public-header">
-            <div class="pl-public-header-inner">
+            <nav class="pl-public-nav" aria-label="Primary">
                 <a asp-area="" asp-controller="Home" asp-action="Index" class="pl-public-brand">
-                    <span class="brand-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
-                    <span>Plannit</span>
+                    <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Plannit
                 </a>
-                <nav class="pl-public-nav" aria-label="Primary">
-                    <a href="#demo" class="pl-public-nav-link d-none d-sm-inline-flex">Demo</a>
-                    <a href="#features" class="pl-public-nav-link d-none d-sm-inline-flex">Features</a>
-                    <a asp-area="" asp-controller="Home" asp-action="About" class="pl-public-nav-link d-none d-md-inline-flex">About</a>
-                    <button type="button" class="pl-public-theme-btn" id="plPublicThemeBtn" aria-label="Toggle color theme" title="Toggle color theme">
-                        <i id="themeIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
-                    </button>
-                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-outline-secondary">Sign in</a>
-                    @if (RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender))
-                    {
-                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sm btn-primary">Register</a>
-                    }
-                </nav>
-            </div>
+                <a href="#demo" class="pl-public-link pl-public-jump">Demo</a>
+                <a href="#how" class="pl-public-link pl-public-jump">How it works</a>
+                <button type="button" class="pl-public-theme" id="plPublicThemeBtn" aria-label="Switch between light and dark theme" title="Switch theme">
+                    <i id="themeIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
+                </button>
+                <a asp-area="Identity" asp-page="/Account/Login" class="pl-public-link">Sign in</a>
+                @if (RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender))
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary pl-public-cta">Create account</a>
+                }
+            </nav>
         </header>
-        <main role="main" class="pl-public-main">
+        <main id="main" tabindex="-1" class="pl-public-main">
             @RenderBody()
         </main>
+        <footer class="pl-public-footer">
+            <div>
+                <p>Plannit. Private personal finance.</p>
+                <ul>
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">About</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Terms">Terms</a></li>
+                </ul>
+            </div>
+        </footer>
     }
     else
     {
