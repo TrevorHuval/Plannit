@@ -1,0 +1,178 @@
+@using Plannit.Services
+@inject IConfiguration Configuration
+@inject IEmailSender EmailSender
+@{
+    ViewData["Title"] = "Track your net worth and plan ahead";
+    ViewData["Description"] = "Plannit brings your accounts, spending and retirement plan into one private place. Import statements, watch your net worth and test what happens if you save more.";
+    ViewData["PublicShell"] = true;
+    var canRegister = RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender);
+
+    // landing.js recalculates everything below from these inputs; the figures in the markup are its starting state.
+    var accounts = new (string Id, string Name, string Kind, int Balance)[]
+    {
+        ("checking", "Checking", "Cash", 6900),
+        ("savings", "Emergency fund", "Savings", 24500),
+        ("401k", "Company 401(k)", "Retirement", 92000),
+        ("car", "Car loan", "Debt", -12400)
+    };
+}
+
+<section class="pl-landing-hero" aria-labelledby="hero-heading">
+    <div>
+        <h1 id="hero-heading">Know what you have. <span>See where it's heading.</span></h1>
+        <p class="pl-landing-lead">
+            Plannit puts your accounts, spending and retirement plan in one private place, then shows what a little more saving each month could turn into.
+        </p>
+        <div class="pl-landing-actions">
+            @if (canRegister)
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Create account</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Sign in</a>
+            }
+            <a href="#demo" class="btn btn-outline-secondary">Try the demo</a>
+        </div>
+    </div>
+    @* A balance so far, then the range of places it could go. *@
+    <svg class="pl-landing-art" viewBox="0 0 320 220" fill="none" aria-hidden="true" focusable="false">
+        <path class="axis" d="M4 214H316" />
+        <path class="fan" d="M140 142C200 122 262 78 312 14V160C262 154 200 146 140 142Z" />
+        <path class="edge" d="M140 142C200 122 262 78 312 14M140 142C200 146 262 154 312 160" />
+        <path class="likely" d="M140 142C200 132 262 112 312 84" />
+        <path class="past" d="M6 190L34 178L58 183L86 164L112 160L140 142" />
+        <circle cx="140" cy="142" r="7" />
+    </svg>
+</section>
+
+<section id="demo" class="pl-landing-section" aria-labelledby="demo-heading">
+    <div class="pl-landing-head">
+        <h2 id="demo-heading">Try a projection</h2>
+        <p>Turn accounts on or off and move the sliders. The chart follows.</p>
+    </div>
+
+    <div class="pl-demo">
+        <div class="pl-demo-accounts">
+            <h3>Net worth today</h3>
+            <p class="pl-demo-figure" id="demoNetWorth">$111,000</p>
+            <fieldset>
+                <legend>Sample accounts</legend>
+                @foreach (var account in accounts)
+                {
+                    <label class="pl-demo-account">
+                        <input type="checkbox" class="form-check-input" id="demo-@account.Id" data-balance="@account.Balance" autocomplete="off" checked />
+                        <span>@account.Name <small>@account.Kind</small></span>
+                        <span class="pl-num @(account.Balance < 0 ? "text-negative" : "")">@(account.Balance < 0 ? "−" : "")$@Math.Abs(account.Balance).ToString("N0")</span>
+                    </label>
+                }
+            </fieldset>
+        </div>
+
+        <div class="pl-demo-projection">
+            <h3>In <span id="demoHorizon">20</span> years</h3>
+            <p class="pl-demo-figure" id="demoProjected">$1,073,412</p>
+            <dl class="pl-demo-legend">
+                <div>
+                    <dt class="is-saved">Today plus savings</dt>
+                    <dd class="pl-num" id="demoSaved">$399,000</dd>
+                </div>
+                <div>
+                    <dt class="is-growth">Growth</dt>
+                    <dd class="pl-num" id="demoGrowth">$674,412</dd>
+                </div>
+            </dl>
+
+            <svg id="demoChart" class="pl-demo-chart" role="img" aria-label="Projected balance over time"></svg>
+
+            <div class="pl-demo-sliders">
+                <div>
+                    <label for="demoMonthly">Monthly savings</label>
+                    <output for="demoMonthly" id="demoMonthlyOut">$1,200</output>
+                    <input type="range" id="demoMonthly" min="0" max="5000" step="50" value="1200" autocomplete="off" />
+                </div>
+                <div>
+                    <label for="demoReturn">Yearly return</label>
+                    <output for="demoReturn" id="demoReturnOut">7%</output>
+                    <input type="range" id="demoReturn" min="0" max="12" step="0.5" value="7" autocomplete="off" />
+                </div>
+                <div>
+                    <label for="demoYears">Years</label>
+                    <output for="demoYears" id="demoYearsOut">20</output>
+                    <input type="range" id="demoYears" min="5" max="40" step="1" value="20" autocomplete="off" />
+                </div>
+            </div>
+            <p id="demoStatus" class="visually-hidden" role="status"></p>
+        </div>
+    </div>
+    <p class="pl-landing-small">
+        Made-up accounts and a steady return, before inflation and taxes. Real markets move around, and this is not financial advice.
+    </p>
+</section>
+
+<section id="how" class="pl-landing-section" aria-labelledby="how-heading">
+    <div class="pl-landing-head">
+        <h2 id="how-heading">How it works</h2>
+    </div>
+    <ol class="pl-landing-steps">
+        <li>
+            <h3>Add your accounts</h3>
+            <p>Type in balances, or import the CSV, OFX, QFX and PDF statements your bank already gives you.</p>
+        </li>
+        <li>
+            <h3>See the whole picture</h3>
+            <p>Savings, loans, cards and retirement add up to one net worth, with a history you can follow.</p>
+        </li>
+        <li>
+            <h3>Test the future</h3>
+            <p>Change when you retire or how much you save, and compare the plans side by side.</p>
+        </li>
+    </ol>
+</section>
+
+<section class="pl-landing-section" aria-labelledby="features-heading">
+    <div class="pl-landing-head">
+        <h2 id="features-heading">What you get</h2>
+    </div>
+    <ul class="pl-landing-features">
+        <li>
+            <i class="bi bi-graph-up" aria-hidden="true"></i>
+            <h3>Net worth over time</h3>
+            <p>Every balance is dated, and debts count against you, so the trend is honest.</p>
+        </li>
+        <li>
+            <i class="bi bi-upload" aria-hidden="true"></i>
+            <h3>Imports you can undo</h3>
+            <p>Overlapping statements are fine. Duplicates are skipped, and any import can be reversed.</p>
+        </li>
+        <li>
+            <i class="bi bi-piggy-bank" aria-hidden="true"></i>
+            <h3>Spending and budgets</h3>
+            <p>Sort transactions with your own rules, set monthly budgets and spot subscriptions.</p>
+        </li>
+        <li>
+            <i class="bi bi-compass" aria-hidden="true"></i>
+            <h3>Retirement odds</h3>
+            <p>Run a plan through 1,000 simulated markets to see how often the money lasts.</p>
+        </li>
+    </ul>
+</section>
+
+<section class="pl-landing-band" aria-labelledby="cta-heading">
+    <div>
+        <h2 id="cta-heading">Your numbers stay yours</h2>
+        <p>Only your account can see them, and you can export or delete everything. Plannit never asks for your bank password.</p>
+    </div>
+    @if (canRegister)
+    {
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">Create account</a>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary">Sign in</a>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+}

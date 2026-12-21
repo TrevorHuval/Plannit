@@ -1,6 +1,10 @@
+@using Plannit.Services
 @inject Plannit.Services.AnalyticsSettings Analytics
+@inject IConfiguration Configuration
+@inject IEmailSender EmailSender
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isPublicShell = ViewData["PublicShell"] is true;
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
@@ -8,6 +12,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Plannit</title>
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description" />
+    }
     <script>
         (function(){var t=localStorage.getItem('pl-theme');if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-bs-theme',t);})();
     </script>
@@ -21,6 +29,42 @@
     <link rel="stylesheet" href="~/Plannit.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @if (isPublicShell)
+    {
+        <a class="pl-skip-link" href="#main">Skip to content</a>
+        <header class="pl-public-header">
+            <nav class="pl-public-nav" aria-label="Primary">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="pl-public-brand">
+                    <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Plannit
+                </a>
+                <a href="#demo" class="pl-public-link pl-public-jump">Demo</a>
+                <a href="#how" class="pl-public-link pl-public-jump">How it works</a>
+                <button type="button" class="pl-public-theme" id="plPublicThemeBtn" aria-label="Switch between light and dark theme" title="Switch theme">
+                    <i id="themeIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
+                </button>
+                <a asp-area="Identity" asp-page="/Account/Login" class="pl-public-link">Sign in</a>
+                @if (RegistrationPolicy.ShowRegistrationLinks(Configuration, EmailSender))
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary pl-public-cta">Create account</a>
+                }
+            </nav>
+        </header>
+        <main id="main" tabindex="-1" class="pl-public-main">
+            @RenderBody()
+        </main>
+        <footer class="pl-public-footer">
+            <div>
+                <p>Plannit. Private personal finance.</p>
+                <ul>
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">About</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Terms">Terms</a></li>
+                </ul>
+            </div>
+        </footer>
+    }
+    else
+    {
     <!-- Mobile top bar -->
     <div class="pl-mobile-topbar">
         <button class="hamburger-btn" id="plHamburger" aria-label="Toggle navigation">
@@ -129,6 +173,7 @@
             </main>
         </div>
     </div>
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
