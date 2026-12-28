@@ -1,0 +1,32 @@
+# Weekly update pull requests. Minor and patch versions arrive together in one pull request per
+# ecosystem; each major version gets its own, because it can need code changes.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /Plannit
+    schedule:
+      interval: weekly
+    groups:
+      nuget-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: nuget
+    directory: /Plannit.Tests
+    schedule:
+      interval: weekly
+    groups:
+      nuget-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docker-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions-minor:
+        update-types: [minor, patch]

@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # Saturday rebuild: picks up fixes in the base images and system packages before the server's
+  # Sunday update pulls the image.
+  schedule:
+    - cron: "0 8 * * 6"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -69,7 +74,7 @@ jobs:
     name: Publish image to GHCR
     runs-on: ubuntu-latest
     needs: [test, backup-scripts]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     permissions:
       contents: read
       packages: write
@@ -96,6 +101,8 @@ jobs:
         with:
           context: .
           push: true
+          pull: true
+          no-cache: ${{ github.event_name == 'schedule' }}
           platforms: linux/amd64,linux/arm64
           build-args: |
             GA_MEASUREMENT_ID=G-58YJKMRLPF
