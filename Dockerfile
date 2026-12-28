@@ -8,7 +8,7 @@ RUN dotnet restore Plannit/Plannit.csproj -a $TARGETARCH
 COPY Plannit/ Plannit/
 RUN dotnet publish Plannit/Plannit.csproj -c Release -a $TARGETARCH -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
 # sqlite3 is required by the backup/restore scripts (online .backup of the live database).
