@@ -1,32 +1,16 @@
-# Weekly update pull requests. Minor and patch versions arrive together in one pull request per
-# ecosystem; each major version gets its own, because it can need code changes.
+# At most one pull request a month per package manager, with minor and patch versions. Major versions
+# are ignored: they can need code changes, so they are done by hand.
 version: 2
 updates:
   - package-ecosystem: nuget
-    directory: /Plannit
+    directories:
+      - /Plannit
+      - /Plannit.Tests
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       nuget-minor:
         update-types: [minor, patch]
-  - package-ecosystem: nuget
-    directory: /Plannit.Tests
-    schedule:
-      interval: weekly
-    groups:
-      nuget-minor:
-        update-types: [minor, patch]
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      docker-minor:
-        update-types: [minor, patch]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      github-actions-minor:
-        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
